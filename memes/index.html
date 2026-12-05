@@ -34,4 +34,17 @@ $('useCaption').onclick=()=>{$('memeCaption').value=$('postCaption').value;$('me
 $('importPost').onclick=async()=>{let u;try{u=new URL($('postLink').value);if(!['https:','http:'].includes(u.protocol))throw Error()}catch(e){return note('Informe um link HTTP(S) válido.')}try{localStorage.setItem('tudobol-source-post',u.href)}catch(e){}if(/\.(mp4|webm|mov|m4v)(?:$)/i.test(u.pathname)){ $('url').value=u.href;$('load').click();return note('Tentando carregar o vídeo direto.')}if(/(^|\.)(x\.com|twitter\.com|instagram\.com|tiktok\.com|facebook\.com)$/i.test(u.hostname))return note('Link da publicação registrado. A extração automática do vídeo e legenda ainda requer API autorizada. Cole a legenda ou use a captura de tela e importe o arquivo de vídeo.');try{let res=await fetch(u.href,{method:'HEAD'});if((res.headers.get('content-type')||'').startsWith('video/')){$('url').value=u.href;$('load').click();note('Vídeo direto detectado.')}else note('Não foi encontrado um arquivo de vídeo direto.')}catch(e){note('Não foi possível verificar o link (CORS). Use um arquivo ou URL direta.')}};
 $('ocrRun').onclick=async()=>{let f=$('ocrFile').files[0];if(!f)return note('Selecione uma captura de tela.');if(!window.Tesseract)return note('Motor de transcrição indisponível.');$('ocrRun').disabled=true;let worker;try{note('Preparando transcrição...');worker=await Tesseract.createWorker('por+eng',1,{logger:m=>{if(m.status==='recognizing text')note('Transcrevendo '+Math.round(m.progress*100)+'%')}});let result=await worker.recognize(f);$('postCaption').value=result.data.text.trim();note('Transcrição concluída. Revise e remova textos da interface antes de aplicar.')}catch(e){note('Erro na transcrição: '+e.message)}finally{if(worker)await worker.terminate();$('ocrRun').disabled=false}};
 })();
+</script><script>
+window.addEventListener('message',e=>{
+if(e.source!==window||e.origin!==location.origin||e.data?.type!=='TUDOBOL_IMPORT_V1')return;
+const d=e.data;try{
+if(busy)throw Error('Aguarde a exportação atual.');
+if(d.video!==undefined&&(!(d.video instanceof Blob)||d.video.type!=='video/mp4'||!d.video.size))throw Error('Arquivo inválido.');
+if(d.video){if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(d.video);load(objectURL);}
+if(typeof d.caption==='string'){$('postCaption').value=d.caption;$('useCaption').click();$('templateEnabled').checked=true;$('templateEnabled').dispatchEvent(new Event('change'));}
+if(typeof d.source==='string'){$('postLink').value=d.source;localStorage.setItem('tudobol-source-post',d.source);}
+$('importNote').textContent='Importado pela extensão Tudobol.';
+window.postMessage({type:'TUDOBOL_IMPORT_ACK',id:d.id,ok:true},location.origin);
+}catch(err){window.postMessage({type:'TUDOBOL_IMPORT_ACK',id:d.id,ok:false,error:err.message},location.origin);}
+});
 </script></html>
