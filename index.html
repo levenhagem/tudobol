@@ -70,4 +70,4 @@ render=async function(s,n){if(!p.format||p.format==='cinema')return oldRender(s,
 // Animate the same canvas frames used by preview and MP4 via a render-time frame hook.
 window.tudobolMotion=function(c,n,t){let s=p.pages[n];if(!s||!p.format)return false;if(p.format==='cinema'){let x=c.getContext('2d'),z=1+.035*ease(t/Math.max(1,s.seconds));let copy=document.createElement('canvas');copy.width=c.width;copy.height=c.height;copy.getContext('2d').drawImage(c,0,0);x.drawImage(copy,(1-z)*c.width/2,(1-z)*c.height/2,c.width*z,c.height*z);return true}specialPaint(c,s,p.format,s.special||examples[p.format],t/Math.min(3,Math.max(1,s.seconds)));return true};sync();
 })();
-</script></html>
+</script><a href="/memes/" style="position:fixed;right:18px;bottom:22px;z-index:100;background:#c6ff00;color:#17200b;border-radius:16px;padding:13px 20px;font-weight:900;text-decoration:none">TUDOBOL MEMES</a></html>
