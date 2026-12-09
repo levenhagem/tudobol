@@ -18,6 +18,7 @@ def collect(pair):
             except Exception: continue
             if not title or not link: continue
             clean=title.removesuffix(' - '+source)
+            if re.search(r'\b(tempo real|ao vivo|minuto a minuto|live updates|live blog|en directo|en vivo)\b', clean, re.I): continue
             key=re.sub(r'[^a-z0-9 ]','',unicodedata.normalize('NFKD',clean.lower()).encode('ascii','ignore').decode())
             age=max(0,(datetime.now(timezone.utc)-date).total_seconds()/3600)
             score=min(100,round(max(0,65-age*2)+sum(8 for w in ["polêmica","contrata","acerto","reforço","rumor","revela","briga","viral","expuls","demit","lesão","surpreende","recorde","negocia","proposta"] if w in clean.lower())))
