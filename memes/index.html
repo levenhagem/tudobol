@@ -109,4 +109,18 @@ function pasteButton(field,label){const b=document.createElement('button');b.typ
 const row=document.createElement('div');row.className='paste-row';const bold=captionPanel.querySelector('.caption-bold');caption.before(row);if(bold)row.append(bold);row.append(pasteButton(caption,'Colar legenda'));
 for(const id of ['postLink','url']){const f=document.getElementById(id);if(f)f.after(pasteButton(f,'Colar link'))}
 })();
+</script><style>.clipboard-photo-row{display:flex;gap:8px;align-items:center}.clipboard-photo-row>button{flex:1;min-width:0}.clipboard-photo-row .paste-image{display:none}@media(max-width:850px){.clipboard-photo-row .paste-image{display:block;min-height:44px}}</style><script>
+(()=>{
+const host=document.querySelector('.editor-tools');if(!host)return;
+const photo=[...host.querySelectorAll('button')].find(b=>b.textContent==='Importar foto');if(!photo)return;
+const row=document.createElement('div');row.className='clipboard-photo-row';photo.before(row);row.append(photo);
+const paste=document.createElement('button');paste.type='button';paste.className='paste-image';paste.textContent='Colar imagem';row.append(paste);
+paste.onclick=async()=>{if(busy)return say('Aguarde a exportação.');paste.disabled=true;try{
+if(!navigator.clipboard?.read)throw Error('O navegador não permite ler imagens da área de transferência.');
+const items=await navigator.clipboard.read(),files=[];
+for(const item of items){const type=item.types.find(t=>t.startsWith('image/'));if(type){const blob=await item.getType(type);files.push(new File([blob],'imagem-colada.'+(type.split('/')[1]||'png'),{type}))}}
+if(!files.length)throw Error('Nenhuma imagem encontrada na área de transferência.');
+await window.replaceTudioFiles(files);say('Imagem colada na prévia.');
+}catch(e){say((e.message||'Não foi possível colar a imagem.')+' Se necessário, use Importar foto.')}finally{paste.disabled=false}};
+})();
 </script></html>
