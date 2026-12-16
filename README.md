@@ -10,7 +10,7 @@ Na pasta extraída execute `python -m http.server 8022` e abra http://localhost:
 
 Extraia Tudio.zip em uma pasta vazia. O manifest.json fica na raiz. Em chrome://extensions ative o modo do desenvolvedor, clique em Carregar sem compactação e selecione a pasta que contém manifest.json. Também pode usar diretamente a pasta tudio do projeto.
 
-Abra uma publicação, selecione o texto desejado e clique na extensão. Confira a legenda, o endereço do site e o destino. Escolha uma mídia visível com URL HTTPS direta ou arquivos locais. Envie e permita acesso ao domínio de destino e, se necessário, ao da mídia. Use somente um editor de confiança. Entre na Vercel antes do primeiro envio. Por padrão, a extensão reutiliza a última aba do destino, substitui a mídia e libera os vídeos em camadas. Desmarque a opção para manter uma edição aberta. Vídeos de streaming ou protegidos podem exigir o arquivo local.
+Abra uma publicação, selecione o texto desejado e clique na extensão. Confira a legenda, o endereço do site e o destino. Escolha uma mídia visível com URL HTTPS direta ou arquivos locais. Envie e permita acesso ao domínio de destino. Use somente um editor de confiança. O endereço padrão é https://cortalizando-memes.vercel.app. Por padrão, a extensão reutiliza a última aba do destino, substitui a mídia e libera os vídeos em camadas. Desmarque a opção para manter uma edição aberta. Vídeos de streaming ou protegidos podem exigir o arquivo local.
 
 ## MP4
 
@@ -18,4 +18,4 @@ O editor usa WebCodecs e Mediabunny para compor cada quadro em velocidade normal
 
 ## Servidor opcional
 
-Na Vercel configure EDITOR_USER (padrão editor), EDITOR_PASSWORD, BUFFER_API_KEY, BUFFER_ORG e os IDs de canal CORTALIZANDO_TIKTOK, CORTALIZANDO_INSTAGRAM, MEMES_TIKTOK e MEMES_INSTAGRAM. Use HTTPS. Informe a origem publicada no campo de endereço da Tudio.
+Na Vercel configure EDITOR_USER (padrão editor), EDITOR_PASSWORD, BUFFER_API_KEY, BUFFER_ORG e os IDs de canal CORTALIZANDO_TIKTOK, CORTALIZANDO_INSTAGRAM, MEMES_TIKTOK e MEMES_INSTAGRAM. Use HTTPS. A Tudio está limitada ao domínio de produção.

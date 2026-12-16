@@ -1,13 +1,19 @@
 {
   "manifest_version": 3,
   "name": "Tudio • Cortalizando e Memes",
-  "version": "1.0.1",
-  "permissions": ["activeTab", "scripting", "storage"],
-  "optional_host_permissions": [
-    "https://*/*",
-    "http://localhost/*",
-    "http://127.0.0.1/*"
+  "version": "1.0.2",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
   ],
-  "action": { "default_title": "Abrir Tudio" },
-  "background": { "service_worker": "background.js" }
+  "optional_host_permissions": [
+    "https://cortalizando-memes.vercel.app/*"
+  ],
+  "action": {
+    "default_title": "Abrir Tudio"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
 }

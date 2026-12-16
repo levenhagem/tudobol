@@ -2,9 +2,8 @@ const el = (id) => document.getElementById(id);
 (async () => {
   const key = location.hash.slice(1),
     post = (await chrome.storage.session.get(key))[key] || {};
-  el("url").value =
-    (await chrome.storage.local.get("origin")).origin ||
-    "https://tudobol-git-cortalizando-memes-gatitattk-7957.vercel.app";
+  el("url").value="https://cortalizando-memes.vercel.app";
+  el("url").readOnly=true;
   el("source").value = post.source || "";
   el("caption").value = post.caption || "";
   for (const url of post.media || [])
@@ -15,22 +14,11 @@ el("send").onclick = async () => {
   const status = el("status");
   el("send").disabled = true;
   try {
-    const url = new URL(el("url").value),
-      media = el("media").value;
-    if (
-      url.protocol !== "https:" &&
-      !["localhost", "127.0.0.1"].includes(url.hostname)
-    )
-      throw Error("Use HTTPS.");
-    const origins = [url, ...(media ? [new URL(media)] : [])].map(
-      (u) => u.protocol + "//" + u.hostname + "/*",
-    );
-    if (!(await chrome.permissions.request({ origins: [...new Set(origins)] })))
-      throw Error("Acesso ao destino ou à mídia recusado.");
-    await chrome.storage.local.set({ origin: url.origin });
+    const url=new URL("https://cortalizando-memes.vercel.app"),media=el("media").value;
+    if(!await chrome.permissions.request({origins:[url.origin+"/*"]}))throw Error("Acesso ao editor recusado.");
     let files = [...el("files").files];
     if (media) {
-      const response = await fetch(media);
+      const response = await fetch(media).catch(()=>{throw Error("A página bloqueou a mídia. Use um arquivo local.")});
       if (!response.ok)
         throw Error("Mídia indisponível. Selecione o arquivo local.");
       files = [await response.blob()];
