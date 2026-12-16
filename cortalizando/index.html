@@ -168,7 +168,7 @@ function titleLayout(w, h, vertical) {
   const maxWidth = w * (vertical ? 0.82 : 0.9);
   const paragraphs = profile.caption.replace(/\*\*/g, "").trim().split(/\r?\n/);
   let lines,
-    size = Math.round(Math.min(w * 0.063, h * 0.25));
+    size = Math.round(Math.min(w * 0.096, h * 0.34));
   for (; size >= 16; size -= 2) {
     x.font = "700 " + size + "px Novela,Arial,sans-serif";
     lines = [];
@@ -250,7 +250,7 @@ draw = function () {
   }
 };
 document.fonts
-  .load("700 68px Novela")
+  .load("700 104px Novela")
   .then(() => {
     cached = null;
     draw();
