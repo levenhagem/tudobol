@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><title>Tudio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #101410;
+      color: white;
+      font: 16px system-ui;
+      margin: 5vh auto;
+      padding: 22px;
+      max-width: 620px;
+    }
+    b {
+      color: #c6ff00;
+    }
+    textarea,
+    input,
+    select,
+    button {
+      display: block;
+      border: 1px solid #424941;
+      background: #1c211c;
+      color: white;
+      font: inherit;
+      width: 100%;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 8px 0 18px;
+    }
+    button {
+      cursor: pointer;
+      color: #121612;
+      background: #c6ff00;
+      font-weight: 800;
+    }
+    button:disabled {
+      opacity: 0.6;
+    }
+    small {
+      color: #bcc3bc;
+    }
+    output {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <h1>Tudio<b>.</b></h1>
+  <label
+    >Endereço do editor<input
+      id="url"
+      type="url"
+      placeholder="https://seu-site.vercel.app"
+  /></label>
+  <label
+    >Destino<select id="dest">
+      <option value="cortalizando">Cortalizando</option>
+      <option value="memes">Memes</option>
+    </select></label
+  >
+  <label
+    >Mídia da página<select id="media">
+      <option value="">Usar arquivos locais</option>
+    </select></label
+  >
+  <label
+    >Arquivos <small>• Até um vídeo e várias imagens</small
+    ><input id="files" type="file" multiple accept="image/*,video/*"
+  /></label>
+  <label>Legenda<textarea id="caption" rows="4"></textarea></label>
+  <label>Publicação de origem<input id="source" /></label>
+  <button id="send">Enviar ao editor ↗</button
+  ><output id="status"></output>
+  <script src="send.js"></script>
+</html>
