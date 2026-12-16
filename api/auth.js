@@ -41,7 +41,7 @@ function session(req) {
 }
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Referrer-Policy", "same-origin");
   res.setHeader(
     "Content-Security-Policy",
     "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
@@ -64,7 +64,7 @@ module.exports = async (req, res) => {
     req.method !== "POST" ||
     req.headers.origin !== "https://" + req.headers.host
   )
-    return res.status(403).end();
+    return page("<p>Não foi possível confirmar a origem. Reabra a conexão pelo editor e tente novamente.</p>", 403);
   const b =
     typeof req.body === "string"
       ? Object.fromEntries(new URLSearchParams(req.body))
