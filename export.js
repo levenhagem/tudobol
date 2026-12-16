@@ -22,14 +22,48 @@ window.encodeFrames = async function (clips, total) {
       keyFrameInterval: 2,
     });
     output.addVideoTrack(video);
-    const copy =
-      audio && num("volume") === 1 && (await audio.getCodec()) === "aac";
+    // One output clock across all edits. AAC frames are indivisible: changing
+    // packet.duration cannot shorten the PCM a decoder actually emits.
+    const rate = audio && (await audio.getSampleRate());
+    const volume = num("volume");
+    const copy = audio && volume === 1 && (await audio.getCodec()) === "aac";
     const packets = copy && new M.EncodedPacketSink(audio);
     const meta = copy && { decoderConfig: await audio.getDecoderConfig() };
     const sound = copy
       ? new M.EncodedAudioPacketSource("aac")
       : audio && new M.AudioBufferSource({ codec: "aac", bitrate: 256000 });
-    const samples = audio && new M.AudioBufferSink(audio);
+    const samples = audio && !copy && new M.AudioBufferSink(audio);
+    let cursor = 0;
+    // Measure the normal packet length (also handles HE-AAC). The first
+    // and last packets may be trimmed by the source container.
+    let frameSize = 1024;
+    if (copy) {
+      const sizes = [];
+      for await (const packet of packets.packets()) {
+        if (packet.duration > 0) sizes.push(Math.round(packet.duration * rate));
+        if (sizes.length >= 5 || packet.timestamp > 1) break;
+      }
+      if (sizes.length) {
+        const median = sizes.sort((a, b) => a - b)[
+          Math.floor(sizes.length / 2)
+        ];
+        const common = [512, 960, 1024, 1920, 2048];
+        frameSize = common.find((n) => Math.abs(n - median) <= 2) || 1024;
+      }
+    }
+    async function silence(until, channels) {
+      while (cursor < until && !abort) {
+        const length = Math.min(until - cursor, rate);
+        await sound.add(
+          new AudioBuffer({
+            length,
+            numberOfChannels: channels,
+            sampleRate: rate,
+          }),
+        );
+        cursor += length;
+      }
+    }
     if (sound) output.addAudioTrack(sound);
     await document.fonts.ready;
     await output.start();
@@ -52,26 +86,46 @@ window.encodeFrames = async function (clips, total) {
         $("progress").value = (offset + t - start) / total;
       }
       if (copy) {
-        const first = await packets.getPacket(start);
+        // Select the original packet nearest each output frame boundary.
+        // Keep the residual across cuts instead of rounding every clip.
+        const stop = Math.round((offset + end - start) * rate);
+        const first = await packets.getPacket(
+          Math.max(0, start - frameSize / rate),
+        );
         for await (const packet of packets.packets(first || undefined)) {
           if (abort) return;
-          if (packet.timestamp >= end) break;
-          if (packet.timestamp < start - 1e-6) continue;
+          if (packet.timestamp >= end || cursor >= stop) break;
+          if (
+            clip !== clips[clips.length - 1] &&
+            cursor + frameSize / 2 >= stop
+          )
+            break;
+          const desired = Math.round(
+            (offset + packet.timestamp - start) * rate,
+          );
+          if (desired < cursor - frameSize / 2) continue;
+          // Respect a track that really starts later, including after a gap.
+          if (desired > cursor + frameSize / 2) cursor = desired;
+          if (cursor >= stop) break;
           await sound.add(
             packet.clone({
-              timestamp: offset + Math.max(0, packet.timestamp - start),
-              duration: Math.min(packet.duration, end - packet.timestamp),
+              timestamp: cursor / rate,
+              duration:
+                Math.min(frameSize, Math.round(total * rate) - cursor) / rate,
             }),
             meta,
           );
+          cursor += frameSize;
         }
       } else if (sound) {
+        const stop = Math.round((offset + end - start) * rate);
         for await (const { buffer, timestamp } of samples.buffers(start, end)) {
           if (abort) return;
-          const rate = buffer.sampleRate,
-            lo = Math.max(0, Math.round((start - timestamp) * rate)),
-            hi = Math.min(buffer.length, Math.round((end - timestamp) * rate));
+          const position = Math.round((offset + timestamp - start) * rate);
+          const lo = Math.max(0, cursor - position);
+          const hi = Math.min(buffer.length, stop - position);
           if (hi <= lo) continue;
+          await silence(position, buffer.numberOfChannels);
           const cut = new AudioBuffer({
             length: hi - lo,
             numberOfChannels: buffer.numberOfChannels,
@@ -80,12 +134,13 @@ window.encodeFrames = async function (clips, total) {
           for (let i = 0; i < buffer.numberOfChannels; i++) {
             const data = cut.getChannelData(i);
             data.set(buffer.getChannelData(i).subarray(lo, hi));
-            const volume = num("volume");
             if (volume !== 1)
               for (let j = 0; j < data.length; j++) data[j] *= volume;
           }
           await sound.add(cut);
+          cursor += cut.length;
         }
+        await silence(stop, await audio.getNumberOfChannels());
       }
       offset += end - start;
     }
