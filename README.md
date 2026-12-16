@@ -8,9 +8,9 @@ Na pasta extraída execute `python -m http.server 8022` e abra http://localhost:
 
 ## Tudio
 
-Extraia Tudio.zip. Em chrome://extensions ative o modo do desenvolvedor, clique em Carregar sem compactação e selecione a pasta que contém manifest.json. Também pode usar diretamente a pasta tudio do projeto.
+Extraia Tudio.zip em uma pasta vazia. O manifest.json fica na raiz. Em chrome://extensions ative o modo do desenvolvedor, clique em Carregar sem compactação e selecione a pasta que contém manifest.json. Também pode usar diretamente a pasta tudio do projeto.
 
-Abra uma publicação, selecione o texto desejado e clique na extensão. Confira a legenda, o endereço do site e o destino. Escolha uma mídia visível com URL HTTPS direta ou arquivos locais. Envie e permita acesso ao domínio de destino e, se necessário, ao da mídia. Use somente um editor de confiança. A extensão abre uma aba nova a cada envio. Vídeos de streaming ou protegidos podem exigir o arquivo local.
+Abra uma publicação, selecione o texto desejado e clique na extensão. Confira a legenda, o endereço do site e o destino. Escolha uma mídia visível com URL HTTPS direta ou arquivos locais. Envie e permita acesso ao domínio de destino e, se necessário, ao da mídia. Use somente um editor de confiança. Entre na Vercel antes do primeiro envio. Por padrão, a extensão reutiliza a última aba do destino, substitui a mídia e libera os vídeos em camadas. Desmarque a opção para manter uma edição aberta. Vídeos de streaming ou protegidos podem exigir o arquivo local.
 
 ## MP4
 

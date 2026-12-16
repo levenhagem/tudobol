@@ -4,13 +4,14 @@ const el = (id) => document.getElementById(id);
     post = (await chrome.storage.session.get(key))[key] || {};
   el("url").value =
     (await chrome.storage.local.get("origin")).origin ||
-    "http://localhost:8022";
+    "https://tudobol-git-cortalizando-memes-gatitattk-7957.vercel.app";
   el("source").value = post.source || "";
   el("caption").value = post.caption || "";
   for (const url of post.media || [])
     el("media").add(new Option(url.slice(0, 90), url));
 })();
 el("send").onclick = async () => {
+  let cleanup;
   const status = el("status");
   el("send").disabled = true;
   try {
@@ -42,11 +43,17 @@ el("send").onclick = async () => {
       throw Error("Escolha imagens ou um vídeo compatível.");
     const path = "/" + el("dest").value + "/",
       target = url.origin + path;
-    const tab = await chrome.tabs.create({ url: target, active: false });
+    const lastId=(await chrome.storage.session.get(target))[target];
+    let tab;
+    if(lastId && el('reuse').checked){
+      const old=await chrome.tabs.get(lastId).catch(()=>null);
+      if(old?.url===target)tab=old;
+    }
+    tab ||= await chrome.tabs.create({url:target,active:false});
     const run = async (func, ...args) => {
       const info = await chrome.tabs.get(tab.id);
       if (info.url !== target)
-        throw Error("Confira o endereço e o acesso ao editor.");
+        throw Error("Abra o editor, entre na Vercel e tente novamente.");
       const [r] = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
         world: "MAIN",
@@ -67,6 +74,7 @@ el("send").onclick = async () => {
       }))
     )
       throw Error("Editor incompatível.");
+    cleanup=()=>run(()=>{delete window.tudioInbox});
     for (const f of files) {
       await run((type) => {
         tudioInbox.push({ type, parts: [] });
@@ -108,11 +116,15 @@ el("send").onclick = async () => {
       el("source").value,
     );
     if (result !== "ok") throw Error(result || "Falha na importação.");
+    cleanup=null;
+    el("files").value="";
+    await chrome.storage.session.set({[target]:tab.id});
     status.value = "Enviado.";
     await chrome.tabs.update(tab.id, { active: true });
   } catch (e) {
     status.value = e.message;
   } finally {
+    if(cleanup)await cleanup().catch(()=>{});
     el("send").disabled = false;
   }
 };
