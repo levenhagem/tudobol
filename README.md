@@ -16,6 +16,8 @@ Abra uma publicação, selecione o texto desejado e clique na extensão. Confira
 
 O editor usa WebCodecs e Mediabunny para compor cada quadro em velocidade normal sem sobreposição de outro vídeo. A saída segue o formato escolhido no editor. O alvo de vídeo H.264 é 32 Mb/s. Em volume original, pacotes AAC são reaproveitados. Cortes de áudio têm precisão de pacote nesse modo. Outros codecs ou volumes podem exigir recodificação. Se o navegador não suportar a configuração, houver vídeo sobreposto ou mudança de velocidade, a captura ocorre em tempo real, até 60 fps. Mantenha a aba ativa. Vídeos longos podem consumir bastante memória.
 
-## Servidor opcional
+## Formatos e Buffer
 
-Na Vercel configure EDITOR_USER (padrão editor), EDITOR_PASSWORD, BUFFER_API_KEY, BUFFER_ORG e os IDs de canal CORTALIZANDO_TIKTOK, CORTALIZANDO_INSTAGRAM, MEMES_TIKTOK e MEMES_INSTAGRAM. Use HTTPS. A Tudio está limitada ao domínio de produção.
+Os formatos disponíveis são 1080 × 1080, 1080 × 1920 e 1920 × 1080. Os controles Cabeçalho e Modo escuro valem para a prévia e a exportação e ficam salvos por editor.
+
+O servidor usa SESSION_SECRET (32 bytes aleatórios em hexadecimal), BUFFER_ORG, MEMES_INSTAGRAM e CORTALIZANDO_TIKTOK. Abra Buffer no editor e conecte uma chave criada nas configurações de API do Buffer com acesso a canais, mídias e publicações. A sessão em cookie HttpOnly criptografado expira em 24 horas. Use Sair do Buffer para encerrá-la antecipadamente.

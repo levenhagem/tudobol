@@ -1,10 +1,10 @@
-const { authorized } = require("./auth");
+const { session } = require("./auth");
 const crypto = require("node:crypto");
 
 const base = "https://uploads.buffer.com/uploads";
 const sign = (s) =>
   crypto
-    .createHmac("sha256", process.env.EDITOR_PASSWORD)
+    .createHmac("sha256", process.env.SESSION_SECRET)
     .update("buffer:" + s)
     .digest("hex");
 function seal(s) {
@@ -22,18 +22,18 @@ module.exports = async (req, res) => {
   if (
     req.method !== "POST" ||
     req.headers.origin !== "https://" + req.headers.host ||
-    !authorized(req)
+    !session(req)
   )
     return res.status(403).json({ error: "Entre no editor novamente." });
-  const prefix = req.body?.editor === "memes" ? "MEMES" : "CORTALIZANDO";
+  const isMeme = req.body?.editor === "memes";
   const org = process.env.BUFFER_ORG,
     channels = {
-      tiktok: process.env[prefix + "_TIKTOK"],
-      instagram: process.env[prefix + "_INSTAGRAM"],
+      tiktok: isMeme ? null : process.env.CORTALIZANDO_TIKTOK,
+      instagram: isMeme ? process.env.MEMES_INSTAGRAM : null,
     };
   if (!org || !["memes", "cortalizando"].includes(req.body?.editor))
     return res.status(400).json({ error: "Configure o Buffer deste editor." });
-  const key = process.env.BUFFER_API_KEY;
+  const key = session(req);
   if (!key) return res.status(503).json({ error: "Buffer não configurado" });
   const headers = { Authorization: "Bearer " + key, "Tus-Resumable": "1.0.0" };
   try {
@@ -109,6 +109,7 @@ module.exports = async (req, res) => {
       const id = unseal(b.asset);
       if (
         !/^[a-f0-9]{24}$/i.test(id) ||
+        b.channel !== (isMeme ? "instagram" : "tiktok") ||
         !channels[b.channel] ||
         typeof b.caption !== "string" ||
         b.caption.length > 2200
