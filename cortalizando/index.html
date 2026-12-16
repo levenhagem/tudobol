@@ -119,6 +119,10 @@ panel.innerHTML = `<h2>Novelas</h2>
     <textarea id="memeCaption" rows="4" placeholder="Escreva o título da cena"></textarea>
     <label for="templateFit">Enquadramento do vídeo</label>
     <select id="templateFit"><option value="cover">Preencher a faixa central</option><option value="contain">Mostrar o vídeo inteiro</option></select>
+    <div id="panControls"><label for="sceneZoom">Zoom do vídeo · <output id="zoomLabel">100%</output></label>
+    <input id="sceneZoom" type="range" min="100" max="300" value="100" step="1">
+    <small>Arraste o vídeo na faixa central. Aumente o zoom para mover nos dois sentidos.</small>
+    <button id="centerScene" type="button">Centralizar e restaurar zoom</button></div>
     <label for="signatureAlpha">@novelaplayyy · <output id="alphaLabel"></output></label>
     <input type="range" id="signatureAlpha" min="10" max="100" step="1">`;
 document.querySelector(".editor-stack > .panel:nth-child(2)").prepend(panel);
@@ -142,6 +146,21 @@ for (const [id, key] of Object.entries({
   });
 }
 $("alphaLabel").value = profile.opacity + "%";
+const scene=window.scenePosition={px:.5,py:.5,video:true,zoom:1};
+function syncPan(){
+ $("panControls").hidden=!profile.enabled||profile.fit!=="cover";
+ $("zoomLabel").value=$("sceneZoom").value+"%";
+}
+function centerScene(){
+ Object.assign(scene,{px:.5,py:.5,zoom:1});
+ $("sceneZoom").value=100;syncPan();
+}
+$("centerScene").onclick=()=>{if(!busy){centerScene();draw()}};
+$("sceneZoom").oninput=()=>{if(!busy){scene.zoom=Number($("sceneZoom").value)/100;syncPan();draw()}};
+$("templateFit").addEventListener("input",syncPan);
+$("templateEnabled").addEventListener("change",syncPan);
+v.addEventListener("loadstart",centerScene);
+syncPan();
 let cached;
 function titleLayout(w, h, vertical) {
   const key = [w, h, profile.caption].join("|");
@@ -176,6 +195,7 @@ function titleLayout(w, h, vertical) {
 }
 const prior = draw;
 draw = function () {
+  window.sceneMask=null;
   if (!profile.enabled) return prior();
   const w = c.width,
     h = c.height,
@@ -218,13 +238,14 @@ draw = function () {
       w / cropWidth(),
       height / cropHeight(),
     );
-    const dw = cropWidth() * ratio,
-      dh = cropHeight() * ratio;
+    const cover=profile.fit==="cover", zoom=cover?scene.zoom:1;
+    const dw=cropWidth()*ratio*zoom, dh=cropHeight()*ratio*zoom;
+    if(cover) window.sceneMask={p:scene,dx:0,dy:top,cw:w,ch:height,ex:Math.max(0,dw-w),ey:Math.max(0,dh-height)};
     x.save();
     x.beginPath();
     x.rect(0, top, w, height);
     x.clip();
-    drawCropped((w - dw) / 2, top + (height - dh) / 2, dw, dh);
+    drawCropped((w-dw)*(cover?scene.px:.5),top+(height-dh)*(cover?scene.py:.5),dw,dh);
     x.restore();
   }
 };
@@ -509,7 +530,7 @@ for(const handle of $('cropRect').querySelectorAll('i')){handle.onpointerdown=e=
   };
   c.style.touchAction = "none";
   c.addEventListener("pointerdown", (e) => {
-    if (busy || e.button !== 0) return;
+    if (busy || selected>=0 || drag || e.button !== 0) return;
     const a = point(e),
       m = masks.find(
         (m) =>
@@ -519,7 +540,7 @@ for(const handle of $('cropRect').querySelectorAll('i')){handle.onpointerdown=e=
           a.y <= m.dy + m.ch,
       );
     if (!m) return;
-    drag = { ...m, a, px: m.p.px ?? 0.5, py: m.p.py ?? 0 };
+    drag = { ...m, a, px: m.p.px ?? 0.5, py: m.p.py ?? (m.p.video?.5:0), pointer:e.pointerId };
     c.setPointerCapture(e.pointerId);
     c.style.cursor = "grabbing";
     e.preventDefault();
@@ -538,13 +559,15 @@ for(const handle of $('cropRect').querySelectorAll('i')){handle.onpointerdown=e=
         : "default";
       return;
     }
+    if(busy||drag.pointer!==e.pointerId)return;
     const d = drag;
     if (d.ex > 0) d.p.px = clamp(d.px - (a.x - d.a.x) / d.ex);
     if (d.ey > 0) d.p.py = clamp(d.py - (a.y - d.a.y) / d.ey);
     draw();
   });
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
-    c.addEventListener(ev, () => {
+    c.addEventListener(ev, e => {
+      if(drag && e.pointerId!==drag.pointer)return;
       drag = null;
       c.style.cursor = "default";
     });
@@ -552,9 +575,11 @@ for(const handle of $('cropRect').querySelectorAll('i')){handle.onpointerdown=e=
   draw = function () {
     masks = [];
     base();
+    if(window.sceneMask)masks.push(window.sceneMask);
     if (!imported.length) return;
     const items = imported.filter((p) => p.on);
     if (!items.length || (items.length===1 && items[0].video)) return;
+    masks=[];
     const w = c.width,
       h = c.height,
       caption = document.getElementById("memeCaption").value;
@@ -595,7 +620,7 @@ for(const handle of $('cropRect').querySelectorAll('i')){handle.onpointerdown=e=
       x.clip();
       const ex = Math.max(0, iw * z - cw),
         ey = Math.max(0, ih * z - ch);
-      if (!p.video) masks.push({ p, dx, dy, cw, ch, ex, ey });
+      masks.push({ p, dx, dy, cw, ch, ex, ey });
       x.drawImage(
         (p.video && window.exportFrame) || im,
         dx - ex * (p.px ?? 0.5),
@@ -719,7 +744,7 @@ if(!files.length)throw Error('Nenhuma imagem encontrada na área de transferênc
 await window.replaceTudioFiles(files);say('Imagem colada na prévia.');
 }catch(e){say((e.message||'Não foi possível colar a imagem.')+' Se necessário, use Importar foto.')}finally{paste.disabled=false}};
 })();
-</script><style>@media(max-width:850px){header.tudo-header{display:flex!important;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:12px 14px}header.tudo-header .tudo-logo{display:inline-block!important;visibility:visible!important;opacity:1!important;flex:0 0 auto;white-space:nowrap;font-size:22px;line-height:1.2;color:#c6ff00}header.tudo-header .tudo-logo span{color:#fff}header.tudo-header .tudo-nav{display:flex;flex:0 1 auto;gap:16px;justify-content:flex-end;min-width:0}header.tudo-header .tudo-nav a{white-space:nowrap;font-size:13px}}</style><script>(()=>{function receiveRadar(){const q=new URLSearchParams(location.hash.slice(1));const headline=q.get('radarHeadline');if(!headline)return;const field=$('publicationCaption');field.value=headline;field.dispatchEvent(new Event('input',{bubbles:true}));history.replaceState(null,'',location.pathname+location.search);say('Manchete recebida do Radar. Importe uma foto para completar a arte.')}window.name='cortalizando-memes';window.addEventListener('hashchange',receiveRadar);receiveRadar()})();</script><style>#bufferDialog{background:#141b16;color:#fff;border:1px solid #405040;border-radius:18px;padding:22px;width:min(480px,90vw);font-family:Urbanist,sans-serif}#bufferDialog::backdrop{background:#000b}#bufferDialog textarea,#bufferDialog input,#bufferDialog select{width:100%;box-sizing:border-box;margin:6px 0 14px}#bufferDialog label{display:block}#bufferDialog button{margin-top:8px}</style><dialog id="bufferDialog"><h2>Enviar ao Buffer</h2><div id="bufferNetworks" style="display:flex;gap:8px"><button type="button" id="bufferPickTikTok" aria-pressed="true">TikTok</button><button type="button" id="bufferPickInstagram" aria-pressed="true">Instagram</button></div><style>#bufferNetworks button[aria-pressed="true"]{background:#c6ff00;color:#17200b;border-color:#c6ff00}#bufferNetworks button[aria-pressed="false"]{opacity:.55}</style><label>TikTok<textarea id="bufferTikTok" rows="6" placeholder="Legenda e hashtags">#novela #fy #foryou #cortes #novelasglobo</textarea></label><label>Instagram<textarea id="bufferInstagram" rows="3" placeholder="Legenda e hashtags"></textarea></label><label id="bufferInstagramPhotoRow">Formato da foto no Instagram<select id="bufferInstagramPhoto"><option value="image">Apenas foto (JPEG)</option><option value="video">Foto em MP4 (17s) — Reels</option></select></label><label><input type="checkbox" id="bufferPhotoDraft" checked style="width:auto"> Fotos: salvar MP4 do TikTok como rascunho</label><label>Publicação<select id="bufferMode"><option value="now">Publicar agora</option><option value="schedule">Agendar publicação</option></select></label><label id="bufferDateRow" hidden>Data e hora (Brasília)<input id="bufferDate" type="datetime-local"></label><p id="bufferStatus" role="status">O vídeo será enviado sem download. Confira a legenda.</p><button id="bufferSend" class="primary">Enviar ao Buffer</button><button id="bufferClose">Fechar</button></dialog><script>(()=>{const d=document.getElementById('bufferDialog'),mode=document.getElementById('bufferMode');const tiktokCaption=document.getElementById('bufferTikTok');
+</script><style>@media(max-width:850px){header.tudo-header{display:flex!important;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:12px 14px}header.tudo-header .tudo-logo{display:inline-block!important;visibility:visible!important;opacity:1!important;flex:0 0 auto;white-space:nowrap;font-size:22px;line-height:1.2;color:#c6ff00}header.tudo-header .tudo-logo span{color:#fff}header.tudo-header .tudo-nav{display:flex;flex:0 1 auto;gap:16px;justify-content:flex-end;min-width:0}header.tudo-header .tudo-nav a{white-space:nowrap;font-size:13px}}</style><script>(()=>{function receiveRadar(){const q=new URLSearchParams(location.hash.slice(1));const headline=q.get('radarHeadline');if(!headline)return;const field=$('publicationCaption');field.value=headline;field.dispatchEvent(new Event('input',{bubbles:true}));history.replaceState(null,'',location.pathname+location.search);say('Manchete recebida do Radar. Importe uma foto para completar a arte.')}window.name='cortalizando-memes';window.addEventListener('hashchange',receiveRadar);receiveRadar()})();</script><style>#bufferDialog{background:#141b16;color:#fff;border:1px solid #405040;border-radius:18px;padding:22px;width:min(480px,90vw);font-family:Urbanist,sans-serif}#bufferDialog::backdrop{background:#000b}#bufferDialog textarea,#bufferDialog input,#bufferDialog select{width:100%;box-sizing:border-box;margin:6px 0 14px}#bufferDialog label{display:block}#bufferDialog button{margin-top:8px}</style><dialog id="bufferDialog"><h2>Enviar ao Buffer</h2><div id="bufferNetworks" style="display:flex;gap:8px"><button type="button" id="bufferPickTikTok" aria-pressed="true">TikTok</button><button type="button" id="bufferPickInstagram" aria-pressed="true">Instagram</button></div><style>#bufferNetworks button[aria-pressed="true"]{background:#c6ff00;color:#17200b;border-color:#c6ff00}#bufferNetworks button[aria-pressed="false"]{opacity:.55}</style><label>TikTok<textarea id="bufferTikTok" rows="6" placeholder="Legenda e hashtags">#novela #fy #foryou #cortes #novelasglobo</textarea></label><label>Instagram<textarea id="bufferInstagram" rows="3" placeholder="Legenda e hashtags"></textarea></label><label id="bufferInstagramPhotoRow">Formato da foto no Instagram<select id="bufferInstagramPhoto"><option value="image">Apenas foto (JPEG)</option><option value="video">Foto em MP4 (17s) — Reels</option></select></label><label>Publicação<select id="bufferMode"><option value="now">Publicar agora</option><option value="schedule">Agendar publicação</option></select></label><label id="bufferDateRow" hidden>Data e hora (Brasília)<input id="bufferDate" type="datetime-local"></label><p id="bufferStatus" role="status">O vídeo será enviado sem download. Confira a legenda.</p><button id="bufferSend" class="primary">Enviar ao Buffer</button><button id="bufferClose">Fechar</button></dialog><script>(()=>{const d=document.getElementById('bufferDialog'),mode=document.getElementById('bufferMode');const tiktokCaption=document.getElementById('bufferTikTok');
 window.addEventListener('editor-release',()=>{
   delete tiktokCaption.dataset.title;
   tiktokCaption.value=tiktokCaption.defaultValue;
@@ -807,7 +832,7 @@ document.getElementById('bufferClose').onclick=()=>d.close();mode.onchange=()=>{
     btn.disabled = active || (!t && !i);
     el("bufferTikTok").disabled = !t;
     el("bufferInstagram").disabled = !i;
-    el("bufferPhotoDraft").disabled = !t;
+
     el("bufferInstagramPhoto").disabled = !i;
   }
   const fixed=el("bufferPickTikTok");
@@ -839,10 +864,9 @@ document.getElementById('bufferClose').onclick=()=>d.close();mode.onchange=()=>{
       status.textContent = "Importe uma foto ou vídeo primeiro.";
       return;
     }
-    const draft = photo && el("bufferPhotoDraft").checked,
-      igVideo = photo && el("bufferInstagramPhoto").value === "video";
+    const igVideo = photo && el("bufferInstagramPhoto").value === "video";
     const targets = [
-      sendTikTok ? "TikTok" + (draft ? " (rascunho)" : "") : null,
+      sendTikTok ? "TikTok" : null,
       sendInstagram
         ? "Instagram" + (photo ? (igVideo ? " (MP4)" : " (foto)") : "")
         : null,
@@ -867,15 +891,13 @@ document.getElementById('bufferClose').onclick=()=>d.close();mode.onchange=()=>{
           kind,
           channel,
           caption: captions[channel],
-          mode: channel === "tiktok" && draft ? "draft" : mode,
+          mode,
           dueAt,
         });
         delete el("bufferTikTok").dataset.title;
         results.push(
           channel +
-            (channel === "tiktok" && draft
-              ? ": rascunho salvo ("
-              : ": aceito (") +
+            ": aceito (" +
             j.id +
             ")",
         );
