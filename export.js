@@ -16,9 +16,14 @@ window.encodeFrames = async function (clips, total) {
       target,
       format: new M.Mp4OutputFormat({ fastStart: "in-memory" }),
     });
+    let bitrate = 32000000;
+    if (window.novelaBitrate) {
+      const stats = await track.computePacketStats(90).catch(() => null);
+      bitrate = window.novelaBitrate(stats?.averagePacketRate || 30);
+    }
     const video = new M.CanvasSource(c, {
       codec: "avc",
-      bitrate: 32000000,
+      bitrate,
       keyFrameInterval: 2,
     });
     output.addVideoTrack(video);
