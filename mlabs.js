@@ -12,9 +12,10 @@
     channels = {},
     selected = new Set(),
     generation = 0;
-  const api = async (body) => {
+  const api = async (body, signal) => {
     const r = await fetch("/api/mlabs", {
       cache: "no-store",
+      signal: signal || AbortSignal.timeout(60000),
       ...(body
         ? {
             method: "POST",
@@ -186,21 +187,64 @@
     } catch {
       failed = true;
     }
-    for (let n = 0; n < 65; n++) {
-      status.textContent = "Verificando processamento na mLabs…";
-      const result = await api({ action: "check", uploadId: u.uploadId });
-      if (result.status === "completed") {
-        const id = result.media?.[kind + "Id"];
-        if (!id) throw Error("A mLabs não retornou a mídia processada.");
-        return id;
+    const start = Date.now(),
+      limit = 90000;
+    let state = "Consultando a mLabs";
+    const report = () => {
+      status.textContent =
+        state +
+        " · " +
+        Math.min(90, Math.floor((Date.now() - start) / 1000)) +
+        " s de 90 s";
+    };
+    report();
+    const timer = setInterval(report, 1000);
+    try {
+      while (Date.now() - start < limit) {
+        const left = Math.max(1, limit - (Date.now() - start));
+        const result = await api(
+          { action: "check", uploadId: u.uploadId },
+          AbortSignal.timeout(left),
+        );
+        const phase = result.state || result.status;
+        if (phase === "completed") {
+          const id = result.media?.[kind + "Id"];
+          if (!id) throw Error("A mLabs não retornou a mídia processada.");
+          return id;
+        }
+        if (phase === "failed" || phase === "expired")
+          throw Error(result.message || "A mLabs recusou o arquivo.");
+        if (phase === "indeterminate")
+          throw Error(
+            "A mLabs não confirmou a conclusão. Confira a mídia antes de reenviar.",
+          );
+        state = {
+          pending: "Aguardando recebimento",
+          receiving: "Recebendo arquivo",
+          processing: "Processando na mLabs",
+        }[phase];
+        if (!state)
+          throw Error(
+            "Resposta inesperada da mLabs. Confira a mídia antes de reenviar.",
+          );
+        if (failed && phase === "pending" && Date.now() - start > 9000)
+          throw Error("A mLabs não confirmou o recebimento do arquivo.");
+        report();
+        await new Promise((r) =>
+          setTimeout(
+            r,
+            Math.max(0, Math.min(2000, limit - Date.now() + start)),
+          ),
+        );
       }
-      if (result.status === "failed" || result.status === "expired")
-        throw Error(result.message || "A mLabs recusou o arquivo.");
-      if (failed && n >= 3 && result.status !== "processing")
-        throw Error("Não foi possível confirmar o envio do arquivo à mLabs.");
-      await new Promise((resolve) => setTimeout(resolve, 2500));
+    } catch (e) {
+      if (e.name !== "TimeoutError") throw e;
+    } finally {
+      clearInterval(timer);
     }
-    throw Error("Processamento demorado. Confira a mídia na mLabs.");
+    throw Error(
+      "A mLabs não confirmou esta mídia em 90 s. Confira a conta antes de reenviar.",
+    );
   }
   send.onclick = async () => {
     if (active || busy || !selected.size) return;
@@ -254,6 +298,11 @@
         group.map((j) => j.channel),
       );
       for (const job of group) {
+        status.textContent =
+          (scheduled ? "Agendando" : "Salvando rascunho") +
+          " · " +
+          job.label +
+          "…";
         const line = document.createElement("p");
         results.push(line);
         try {

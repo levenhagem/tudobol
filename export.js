@@ -7,6 +7,7 @@ window.encodeFrames = async function (clips, total) {
     formats: M.ALL_FORMATS,
   });
   let output;
+  window.encodingFrames = true;
   try {
     const track = await input.getPrimaryVideoTrack(),
       audio = await input.getPrimaryAudioTrack();
@@ -171,6 +172,7 @@ window.encodeFrames = async function (clips, total) {
     $("progress").value = 1;
     return new Blob([target.buffer], { type: "video/mp4" });
   } finally {
+    window.encodingFrames = false;
     window.exportTime = window.exportFrame = null;
     input.dispose();
     if (output?.state === "started") await output.cancel();

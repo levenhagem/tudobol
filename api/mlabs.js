@@ -288,7 +288,7 @@ module.exports = async (req, res) => {
       if (b.action === "check") {
         const r = await call("get_media_upload", { uploadId: b.uploadId });
         return {
-          status: r.status,
+          status: r.state || r.status || "unknown",
           media: r.media,
           message: r.error?.message || r.message,
         };
