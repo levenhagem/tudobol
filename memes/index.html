@@ -118,12 +118,20 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
   avatar.onload = () => draw();
   let panel = document.createElement("div");
   panel.innerHTML =
-    '<h2>Template de meme</h2><label><input id="templateEnabled" type="checkbox" style="width:auto"> Mostrar cabeçalho e legenda</label><label><input type="checkbox" id="darkCanvas" style="width:auto"> Modo escuro</label><label>Foto da página</label><input id="profilePhoto" type="file" accept="image/*"><label>Nome da página</label><input id="profileName"><label>@ da página</label><input id="profileHandle"><label>Legenda do meme</label><textarea id="memeCaption" placeholder="Escreva a legenda..."></textarea><label>Espaçamento do template</label><select id="templateSpacing"><option value="auto">Automático</option><option value="compact">Compacto</option><option value="spaced">Espaçado</option></select><label>Encaixe do vídeo</label><select id="templateFit"><option value="auto">Preservar proporções</option><option value="full">Preencher até a borda inferior</option></select><small>Identidade salva neste navegador. Legenda e vídeo ajustados automaticamente.</small>';
+    '<h2>Template de meme</h2><label><input id="templateEnabled" type="checkbox" style="width:auto"> Mostrar cabeçalho e legenda</label><label><input type="checkbox" id="darkCanvas" style="width:auto"> Modo escuro</label><label for="headerStyle">Estilo do cabeçalho</label><select id="headerStyle"><option value="original">Atual</option><option value="tudoverso">Tudoverso</option></select><label>Foto da página</label><input id="profilePhoto" type="file" accept="image/*"><label>Nome da página</label><input id="profileName"><label>@ da página</label><input id="profileHandle"><label>Legenda do meme</label><textarea id="memeCaption" placeholder="Escreva a legenda..."></textarea><label>Espaçamento do template</label><select id="templateSpacing"><option value="auto">Automático</option><option value="compact">Compacto</option><option value="spaced">Espaçado</option></select><label>Encaixe do vídeo</label><select id="templateFit"><option value="auto">Preservar proporções</option><option value="full">Preencher até a borda inferior</option></select><small>Identidade salva neste navegador. Legenda e vídeo ajustados automaticamente.</small>';
   document.querySelector(".editor-stack > .panel:nth-child(2)").prepend(panel);
   $("templateEnabled").checked = profile.enabled;
   $("darkCanvas").checked=!!profile.dark;
   $("darkCanvas").onchange=()=>{profile.dark=$("darkCanvas").checked;save();draw()};
   $("templateSpacing").onchange=$("templateFit").onchange=()=>draw();
+  const headerStyle = $("headerStyle");
+  headerStyle.value = profile.headerStyle === "tudoverso" ? "tudoverso" : "original";
+  headerStyle.onchange = () => {
+    profile.headerStyle = headerStyle.value;
+    if (headerStyle.value === "tudoverso" && !profile.enabled) $("templateEnabled").click();
+    save();
+    draw();
+  };
   $("profileName").value = profile.name;
   $("profileHandle").value = profile.handle;
   $("memeCaption").value = profile.caption;
@@ -191,7 +199,8 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
   }
   draw = function () {
     if (!profile.enabled) return prior();
-    if (window.memesTemplateMode !== "memes") {
+    const tudoverso = headerStyle.value === "tudoverso";
+    if (tudoverso || window.memesTemplateMode !== "memes") {
       const w = c.width,
         h = c.height,
         offset = $("templateSpacing").value==="compact"?0:$("templateSpacing").value==="spaced"?96:h===1920?64:0;
@@ -202,8 +211,10 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
       x.beginPath();
       x.arc(83, 83 + offset, 60, 0, Math.PI * 2);
       x.clip();
-      if (avatar.complete && avatar.naturalWidth)
-        x.drawImage(avatar, 23, 23 + offset, 120, 120);
+      if (avatar.complete && avatar.naturalWidth && (!tudoverso || profile.avatar)) {
+        const side = Math.min(avatar.naturalWidth, avatar.naturalHeight);
+        x.drawImage(avatar, (avatar.naturalWidth - side) / 2, (avatar.naturalHeight - side) / 2, side, side, 23, 23 + offset, 120, 120);
+      }
       else {
         x.fillStyle = "#c6ff00";
         x.fillRect(23, 23 + offset, 120, 120);
@@ -218,7 +229,12 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
       x.textBaseline = "alphabetic";
       x.fillStyle = profile.dark?"#fff":"#111";
       x.font = "700 40px Chirp,Arial";
-      x.fillText(profile.name, 153, 65 + offset, 740);
+      x.fillText(tudoverso ? "Tudoverso" : profile.name, 161, 68 + offset, 740);
+      if (tudoverso) {
+        x.font = "400 36px Arial";
+        x.fillStyle = profile.dark ? "#ccc" : "#555";
+        x.fillText("@tudoversoo", 161, 119 + offset, 740);
+      } else {
       let bx = 153 + Math.min(740, x.measureText(profile.name).width) + 26,
         by = 51 + offset;
       x.fillStyle = "#1d9bf0";
@@ -240,12 +256,15 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
       x.lineTo(bx - 2, by + 6);
       x.lineTo(bx + 9, by - 6);
       x.stroke();
+      }
       x.fillStyle = profile.dark?"#fff":"#111";
-      let size = 40,
+      const captionLeft = tudoverso ? 26 : 153;
+      const captionY = tudoverso ? 200 : 115;
+      let size = tudoverso ? 52 : 40,
         lines;
       function wrapPost() {
         x.font = "400 " + size + "px Chirp,Arial";
-        lines = boldWrap(x, profile.caption, 900, size);
+        lines = profile.caption.trim() ? boldWrap(x, profile.caption, tudoverso ? w - 52 : 900, size) : [];
       }
       wrapPost();
       while (size > 18 && lines.length * (size + 9) > h * 0.43) {
@@ -253,15 +272,15 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
         wrapPost();
       }
       lines.forEach((line, i) =>
-        boldPaint(x, line, 153, 115 + offset + i * (size + 9), size),
+        boldPaint(x, line, captionLeft, captionY + offset + i * (size + 9), size),
       );
       let top =
           offset +
           Math.max(
-            155,
-            115 + (lines.length - 1) * (size + 9) + size * 0.3 + 28,
+            tudoverso ? 170 : 155,
+            lines.length ? captionY + (lines.length - 1) * (size + 9) + size * 0.3 + 28 : 0,
           ),
-        margin = h === 1920 ? 0 : 12,
+        margin = tudoverso ? 26 : h === 1920 ? 0 : 12,
         mw = w - 2 * margin,
         mh = h - top - margin;
       window.memesMediaTop = top;
@@ -620,7 +639,7 @@ for(const handle of $('cropRect').querySelectorAll('i')){handle.onpointerdown=e=
       top = document.getElementById("templateEnabled").checked
         ? Math.max(Math.round(h * 0.35), window.memesMediaTop || 0)
         : 0;
-    const margin = !top || h === 1920 ? 0 : 12,
+    const margin = top && $("headerStyle").value === "tudoverso" ? 26 : !top || h === 1920 ? 0 : 12,
       cols = items.length > 1 ? 2 : 1,
       rows = Math.ceil(items.length / cols),
       cw = (w - 2 * margin) / cols,
