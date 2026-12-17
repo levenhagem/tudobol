@@ -50,6 +50,7 @@
     ui("InstagramPhotoRow").hidden =
       !selected.has("instagram") || !media.photo || media.video;
     ui("ModeRow").hidden = !selected.size;
+    ui("AutoNote").hidden = !selected.size || mode.value !== "auto";
     ui("DateRow").hidden = !selected.size || mode.value !== "scheduled";
     for (const k of [
       "Exit",
@@ -63,7 +64,11 @@
     send.hidden = !account;
     send.disabled = active || loading || !selected.size;
     send.textContent =
-      mode.value === "scheduled" ? "Confirmar agendamento" : "Salvar rascunho";
+      mode.value === "auto"
+        ? "Publicar automaticamente"
+        : mode.value === "scheduled"
+          ? "Confirmar agendamento"
+          : "Salvar rascunho";
   }
   async function load(id) {
     if (active) return;
@@ -248,7 +253,8 @@
   }
   send.onclick = async () => {
     if (active || busy || !selected.size) return;
-    const scheduled = mode.value === "scheduled",
+    const automatic = mode.value === "auto",
+      scheduled = mode.value === "scheduled",
       dueAt = scheduled ? ui("Date").value + "-03:00" : undefined;
     if (scheduled && !(Date.parse(dueAt) > Date.now())) {
       status.textContent = "Escolha uma data futura.";
@@ -276,9 +282,11 @@
     }));
     if (
       !confirm(
-        (scheduled
-          ? "Agendar em " + ui("Date").value.replace("T", " ") + " (Brasília)"
-          : "Salvar como rascunho") +
+        (automatic
+          ? "Confirmar publicação automática 2 minutos após o processamento"
+          : scheduled
+            ? "Agendar em " + ui("Date").value.replace("T", " ") + " (Brasília)"
+            : "Salvar como rascunho") +
           " na mLabs?\n" +
           jobs.map((j) => j.label).join("\n"),
       )
@@ -299,7 +307,7 @@
       );
       for (const job of group) {
         status.textContent =
-          (scheduled ? "Agendando" : "Salvando rascunho") +
+          (automatic || scheduled ? "Agendando" : "Salvando rascunho") +
           " · " +
           job.label +
           "…";
@@ -308,11 +316,34 @@
         try {
           const result = await api({ ...job, action: "post", mediaId });
           selected.delete(job.k);
-          line.textContent =
-            job.label +
-            " · " +
-            (result.status ||
-              (scheduled ? "Agendamento aceito" : "Rascunho salvo"));
+          const time = result.scheduledAt
+            ? new Date(result.scheduledAt).toLocaleString("pt-BR", {
+                timeZone: "America/Sao_Paulo",
+                day: "2-digit",
+                month: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+              })
+            : "";
+          const actual = String(result.status || "").toLowerCase();
+          const outcome =
+            actual === "published"
+              ? "Publicado"
+              : actual === "draft"
+                ? automatic || scheduled
+                  ? "Salvo apenas como rascunho. Confira na mLabs."
+                  : "Rascunho salvo"
+                : actual === "pending_approval"
+                  ? "Aguardando aprovação"
+                  : actual === "failed"
+                    ? "Falha na publicação"
+                    : time
+                      ? "Agendado para " + time + " (Brasília)"
+                      : scheduled || automatic
+                        ? "Agendamento aceito"
+                        : "Rascunho salvo";
+          line.textContent = job.label + " · " + outcome;
           if (result.url?.startsWith("https://")) {
             const a = document.createElement("a");
             a.href = result.url;

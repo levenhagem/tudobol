@@ -296,7 +296,7 @@ module.exports = async (req, res) => {
       if (
         b.action !== "post" ||
         !keys.includes(b.channel) ||
-        !["draft", "scheduled"].includes(b.mode) ||
+        !["auto", "draft", "scheduled"].includes(b.mode) ||
         !b.profileId ||
         !b.mediaId ||
         typeof b.caption !== "string"
@@ -306,11 +306,14 @@ module.exports = async (req, res) => {
         profileId: b.profileId,
         channels: [b.channel],
         content: b.caption,
-        status: b.mode,
+        status: b.mode === "auto" ? "scheduled" : b.mode,
         [b.kind === "image" ? "imageIds" : "videoIds"]: [b.mediaId],
         requestId: b.requestId,
       };
-      if (b.mode === "scheduled") {
+      // Calculate only after render and upload, immediately before create_post.
+      if (b.mode === "auto") {
+        args.scheduledAt = new Date(Date.now() + 120000).toISOString();
+      } else if (b.mode === "scheduled") {
         if (!(Date.parse(b.dueAt) > Date.now()))
           throw Error("Escolha uma data futura.");
         args.scheduledAt = new Date(b.dueAt).toISOString();
@@ -324,6 +327,7 @@ module.exports = async (req, res) => {
           p.message || "Confira o resultado na mLabs antes de repetir.",
         );
       return {
+        scheduledAt: p.scheduledAt || p.post?.scheduledAt || args.scheduledAt,
         url: p.scheduleLink?.url,
         warnings: p.warnings?.map((w) => w.message),
         status: p.status || p.post?.status,
