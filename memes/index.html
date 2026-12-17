@@ -138,6 +138,7 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
   function save() {
     try {
       localStorage.setItem("memes-meme-profile", JSON.stringify(profile));
+      return true;
     } catch (e) {
       say("Não foi possível salvar a identidade localmente.");
     }
@@ -155,13 +156,16 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
     profile.enabled = $("templateEnabled").checked;draw();
     save();
   };
+  let avatarSelection = 0;
   $("profilePhoto").onchange = () => {
     let f = $("profilePhoto").files[0];
     if (!f) return;
+    const selection = ++avatarSelection;
     let rd = new FileReader();
     rd.onload = () => {
       let im = new Image();
       im.onload = () => {
+        if (selection !== avatarSelection) return;
         let a = document.createElement("canvas");
         a.width = a.height = 320;
         let z = Math.max(320 / im.width, 320 / im.height);
@@ -174,7 +178,7 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
         );
         profile.avatar = a.toDataURL("image/jpeg", 0.88);
         avatar.src = profile.avatar;
-        save();
+        if (save()) say("Avatar salvo neste navegador.");
       };
       im.src = rd.result;
     };
@@ -207,33 +211,42 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
       x.save();
       x.fillStyle = profile.dark?"#101114":"#fff";
       x.fillRect(0, 0, w, h);
+      let avatarLeft = 23;
+      if (tudoverso) {
+        x.font = "700 40px Chirp,Arial";
+        const nameWidth = x.measureText("Tudoverso").width;
+        x.font = "400 36px Arial";
+        const handleWidth = x.measureText("@tudoversoo").width;
+        avatarLeft = (w - 138 - Math.max(nameWidth, handleWidth)) / 2;
+      }
+      const textLeft = tudoverso ? avatarLeft + 138 : 161;
       x.save();
       x.beginPath();
-      x.arc(83, 83 + offset, 60, 0, Math.PI * 2);
+      x.arc(avatarLeft + 60, 83 + offset, 60, 0, Math.PI * 2);
       x.clip();
       if (avatar.complete && avatar.naturalWidth && (!tudoverso || profile.avatar)) {
         const side = Math.min(avatar.naturalWidth, avatar.naturalHeight);
-        x.drawImage(avatar, (avatar.naturalWidth - side) / 2, (avatar.naturalHeight - side) / 2, side, side, 23, 23 + offset, 120, 120);
+        x.drawImage(avatar, (avatar.naturalWidth - side) / 2, (avatar.naturalHeight - side) / 2, side, side, avatarLeft, 23 + offset, 120, 120);
       }
       else {
         x.fillStyle = "#c6ff00";
-        x.fillRect(23, 23 + offset, 120, 120);
+        x.fillRect(avatarLeft, 23 + offset, 120, 120);
         x.fillStyle = profile.dark?"#fff":"#111";
         x.font = "900 64px Urbanist,Arial";
         x.textAlign = "center";
         x.textBaseline = "middle";
-        x.fillText("T", 83, 83 + offset);
+        x.fillText("T", avatarLeft + 60, 83 + offset);
       }
       x.restore();
       x.textAlign = "left";
       x.textBaseline = "alphabetic";
       x.fillStyle = profile.dark?"#fff":"#111";
       x.font = "700 40px Chirp,Arial";
-      x.fillText(tudoverso ? "Tudoverso" : profile.name, 161, 68 + offset, 740);
+      x.fillText(tudoverso ? "Tudoverso" : profile.name, textLeft, 68 + offset, 740);
       if (tudoverso) {
         x.font = "400 36px Arial";
         x.fillStyle = profile.dark ? "#ccc" : "#555";
-        x.fillText("@tudoversoo", 161, 119 + offset, 740);
+        x.fillText("@tudoversoo", textLeft, 119 + offset, 740);
       } else {
       let bx = 153 + Math.min(740, x.measureText(profile.name).width) + 26,
         by = 51 + offset;
