@@ -57,7 +57,7 @@ module.exports = async (req, res) => {
     if (!req.query.connect) return res.json({ authenticated: !!session(req) });
     const editor = req.query.connect === "memes" ? "memes" : "cortalizando";
     return page(
-      `<p>${editor === "memes" ? "Instagram · @confissoespensantes" : "TikTok · @novelaplayyy"}</p><p>Abra <a href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Configurações de API do Buffer</a> e crie uma chave com acesso aos canais, mídias e publicações. Cole a chave abaixo. A sessão criptografada vale por 24 horas neste navegador.</p><form action="/api/auth" method="post"><input type="hidden" name="editor" value="${editor}"><label>Chave de API do Buffer<input type="password" name="key" autocomplete="off" required maxlength="1024"></label><button>Conectar</button></form>`,
+      `<p>TikTok · @novelaplayyy<br>Instagram · @confissoespensantes</p><p>Abra <a href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Configurações de API do Buffer</a> e crie uma chave com acesso aos canais, mídias e publicações. Cole a chave abaixo. A sessão criptografada vale por 24 horas neste navegador.</p><form action="/api/auth" method="post"><input type="hidden" name="editor" value="${editor}"><label>Chave de API do Buffer<input type="password" name="key" autocomplete="off" required maxlength="1024"></label><button>Conectar</button></form>`,
     );
   }
   if (

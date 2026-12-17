@@ -25,11 +25,11 @@ module.exports = async (req, res) => {
     !session(req)
   )
     return res.status(403).json({ error: "Entre no editor novamente." });
-  const isMeme = req.body?.editor === "memes";
+
   const org = process.env.BUFFER_ORG,
     channels = {
-      tiktok: isMeme ? null : process.env.CORTALIZANDO_TIKTOK,
-      instagram: isMeme ? process.env.MEMES_INSTAGRAM : null,
+      tiktok: process.env.CORTALIZANDO_TIKTOK,
+      instagram: process.env.MEMES_INSTAGRAM,
     };
   if (!org || !["memes", "cortalizando"].includes(req.body?.editor))
     return res.status(400).json({ error: "Configure o Buffer deste editor." });
@@ -109,7 +109,7 @@ module.exports = async (req, res) => {
       const id = unseal(b.asset);
       if (
         !/^[a-f0-9]{24}$/i.test(id) ||
-        b.channel !== (isMeme ? "instagram" : "tiktok") ||
+        !["instagram", "tiktok"].includes(b.channel) ||
         !channels[b.channel] ||
         typeof b.caption !== "string" ||
         b.caption.length > 2200

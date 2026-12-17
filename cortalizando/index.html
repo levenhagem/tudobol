@@ -756,7 +756,18 @@ if(!files.length)throw Error('Nenhuma imagem encontrada na área de transferênc
 await window.replaceTudioFiles(files);say('Imagem colada na prévia.');
 }catch(e){say((e.message||'Não foi possível colar a imagem.')+' Se necessário, use Importar foto.')}finally{paste.disabled=false}};
 })();
-</script><style>@media(max-width:850px){header.tudo-header{display:flex!important;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:12px 14px}header.tudo-header .tudo-logo{display:inline-block!important;visibility:visible!important;opacity:1!important;flex:0 0 auto;white-space:nowrap;font-size:22px;line-height:1.2;color:#c6ff00}header.tudo-header .tudo-logo span{color:#fff}header.tudo-header .tudo-nav{display:flex;flex:0 1 auto;gap:16px;justify-content:flex-end;min-width:0}header.tudo-header .tudo-nav a{white-space:nowrap;font-size:13px}}</style><script>(()=>{function receiveRadar(){const q=new URLSearchParams(location.hash.slice(1));const headline=q.get('radarHeadline');if(!headline)return;const field=$('publicationCaption');field.value=headline;field.dispatchEvent(new Event('input',{bubbles:true}));history.replaceState(null,'',location.pathname+location.search);say('Manchete recebida do Radar. Importe uma foto para completar a arte.')}window.name='cortalizando-memes';window.addEventListener('hashchange',receiveRadar);receiveRadar()})();</script><style>#bufferDialog{background:#141b16;color:#fff;border:1px solid #405040;border-radius:18px;padding:22px;width:min(480px,90vw);font-family:Urbanist,sans-serif}#bufferDialog::backdrop{background:#000b}#bufferDialog textarea,#bufferDialog input,#bufferDialog select{width:100%;box-sizing:border-box;margin:6px 0 14px}#bufferDialog label{display:block}#bufferDialog button{margin-top:8px}</style><dialog id="bufferDialog"><h2>Enviar ao Buffer</h2><div id="bufferNetworks" style="display:flex;gap:8px"><button type="button" id="bufferPickTikTok" aria-pressed="true">TikTok</button><button type="button" id="bufferPickInstagram" aria-pressed="true">Instagram</button></div><style>#bufferNetworks button[aria-pressed="true"]{background:#c6ff00;color:#17200b;border-color:#c6ff00}#bufferNetworks button[aria-pressed="false"]{opacity:.55}</style><label>TikTok<textarea id="bufferTikTok" rows="6" placeholder="Legenda e hashtags">#novela #fy #foryou #cortes #novelasglobo</textarea></label><label>Instagram<textarea id="bufferInstagram" rows="3" placeholder="Legenda e hashtags"></textarea></label><label id="bufferInstagramPhotoRow">Formato da foto no Instagram<select id="bufferInstagramPhoto"><option value="image">Apenas foto (JPEG)</option><option value="video">Foto em MP4 (17s) — Reels</option></select></label><label>Publicação<select id="bufferMode"><option value="now">Publicar agora</option><option value="schedule">Agendar publicação</option></select></label><label id="bufferDateRow" hidden>Data e hora (Brasília)<input id="bufferDate" type="datetime-local"></label><p id="bufferStatus" role="status">O vídeo será enviado sem download. Confira a legenda.</p><button id="bufferSend" class="primary">Enviar ao Buffer</button><button id="bufferClose">Fechar</button></dialog><script>(()=>{const d=document.getElementById('bufferDialog'),mode=document.getElementById('bufferMode');const tiktokCaption=document.getElementById('bufferTikTok');
+</script><style>@media(max-width:850px){header.tudo-header{display:flex!important;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:12px 14px}header.tudo-header .tudo-logo{display:inline-block!important;visibility:visible!important;opacity:1!important;flex:0 0 auto;white-space:nowrap;font-size:22px;line-height:1.2;color:#c6ff00}header.tudo-header .tudo-logo span{color:#fff}header.tudo-header .tudo-nav{display:flex;flex:0 1 auto;gap:16px;justify-content:flex-end;min-width:0}header.tudo-header .tudo-nav a{white-space:nowrap;font-size:13px}}</style><script>(()=>{function receiveRadar(){const q=new URLSearchParams(location.hash.slice(1));const headline=q.get('radarHeadline');if(!headline)return;const field=$('publicationCaption');field.value=headline;field.dispatchEvent(new Event('input',{bubbles:true}));history.replaceState(null,'',location.pathname+location.search);say('Manchete recebida do Radar. Importe uma foto para completar a arte.')}window.name='cortalizando-memes';window.addEventListener('hashchange',receiveRadar);receiveRadar()})();</script><style>#bufferDialog{background:#141b16;color:#fff;border:1px solid #405040;border-radius:18px;padding:22px;width:min(480px,90vw);font-family:Urbanist,sans-serif}#bufferDialog::backdrop{background:#000b}#bufferDialog textarea,#bufferDialog input,#bufferDialog select{width:100%;box-sizing:border-box;margin:6px 0 14px}#bufferDialog label{display:block}#bufferDialog button{margin-top:8px}#bufferDialog [hidden]{display:none!important}
+#bufferDialog{max-height:86dvh;box-sizing:border-box;overflow:auto}
+#bufferNetworks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px;margin-bottom:16px}
+#bufferNetworks button{margin:0;border-radius:16px;padding:10px 6px;overflow-wrap:anywhere}
+#bufferNetworks button span{display:block;font-size:12px;margin-top:3px}
+#bufferNetworks button[aria-pressed=true]::before{content:"✓ "}
+</style><dialog id="bufferDialog"><h2>Enviar ao Buffer</h2><p>Escolha uma ou as duas redes.</p><div id="bufferNetworks" aria-label="Redes de destino" role="group"><button type="button" id="bufferPickTikTok" aria-pressed="true">TikTok</button><button type="button" id="bufferPickInstagram" aria-pressed="true">Instagram</button></div><style>#bufferNetworks button[aria-pressed="true"]{background:#c6ff00;color:#17200b;border-color:#c6ff00}#bufferNetworks button[aria-pressed="false"]{opacity:.55}</style><label>TikTok<textarea id="bufferTikTok" rows="6" placeholder="Legenda e hashtags">#novela #fy #foryou #cortes #novelasglobo</textarea></label><label>Instagram<textarea id="bufferInstagram" rows="5" placeholder="Legenda e hashtags">#Memes『Videos Engraçados』
+爆笑必至の面白動画がついに解禁！🔥😂
+待望の最新ミームを公開！✨
+予想外の展開や思わず吹き出してしまう名場面が盛りだくさん！🤣
+さらに、笑いが止まらなくなる衝撃の瞬間も登場！
+今後の面白動画もお楽しみに！💥</textarea></label><label id="bufferInstagramPhotoRow">Formato da foto no Instagram<select id="bufferInstagramPhoto"><option value="image">Apenas foto (JPEG)</option><option value="video">Foto em MP4 (17s) — Reels</option></select></label><label>Publicação<select id="bufferMode"><option value="now">Publicar agora</option><option value="schedule">Agendar publicação</option></select></label><label id="bufferDateRow" hidden>Data e hora (Brasília)<input id="bufferDate" type="datetime-local"></label><p id="bufferStatus" role="status">Confira as redes e as legendas antes de confirmar.</p><button id="bufferSend" class="primary">Enviar ao Buffer</button><button id="bufferClose">Fechar</button></dialog><script>(()=>{const d=document.getElementById('bufferDialog'),mode=document.getElementById('bufferMode');const tiktokCaption=document.getElementById('bufferTikTok');
 window.addEventListener('editor-release',()=>{
   delete tiktokCaption.dataset.title;
   tiktokCaption.value=tiktokCaption.defaultValue;
@@ -769,9 +780,9 @@ document.getElementById('bufferOpen').onclick=()=>{
   }
   d.showModal();
 };
-document.getElementById('bufferClose').onclick=()=>d.close();mode.onchange=()=>{document.getElementById('bufferDateRow').hidden=mode.value!=='schedule';document.getElementById('bufferSend').textContent=mode.value==='schedule'?'Confirmar agendamento':'Publicar agora'}})();</script><dialog id="tudoLogin" style="background:#141b16;color:white;border:1px solid #405040;border-radius:18px;padding:24px;width:min(360px,85vw);font-family:Urbanist,sans-serif"><h2>Conectar o Buffer</h2><p>TikTok · @novelaplayyy</p><p>Conecte sua conta em uma nova aba. Ao terminar, volte ao editor para manter sua edição.</p><button id="connectBuffer" class="primary">Conectar conta</button><button id="tudoLoginClose">Cancelar</button></dialog><script>(()=>{
+document.getElementById('bufferClose').onclick=()=>d.close();mode.onchange=()=>{document.getElementById('bufferDateRow').hidden=mode.value!=='schedule';document.getElementById('bufferSend').textContent=mode.value==='schedule'?'Confirmar agendamento':'Publicar agora'}})();</script><dialog id="tudoLogin" style="background:#141b16;color:white;border:1px solid #405040;border-radius:18px;padding:24px;width:min(360px,85vw);font-family:Urbanist,sans-serif"><h2>Conectar o Buffer</h2><p>TikTok · @novelaplayyy<br>Instagram · @confissoespensantes</p><p>Conecte sua conta em uma nova aba. Ao terminar, volte ao editor para manter sua edição.</p><button id="connectBuffer" class="primary">Conectar conta</button><button id="tudoLoginClose">Cancelar</button></dialog><script>(()=>{
  const button=$("bufferOpen"),open=button.onclick,logout=document.createElement("button");
- button.textContent="Buffer · TikTok · @novelaplayyy";
+ button.textContent="Enviar ao Buffer";
  logout.hidden=true;logout.textContent="Sair do Buffer";button.after(logout);
  async function session(){
  const r=await fetch("/api/auth",{cache:"no-store"});
@@ -793,11 +804,8 @@ document.getElementById('bufferClose').onclick=()=>d.close();mode.onchange=()=>{
     status = el("bufferStatus");
   let active = false;
   const dialog = el("bufferDialog");
-  new MutationObserver(() => {
-    const m = window.getTudioMediaState();
-    el("bufferInstagramPhotoRow").style.display =
-      "none";
-  }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+  dialog.addEventListener("close",()=>{if(!active) status.textContent=""});
+  new MutationObserver(syncPicks).observe(dialog,{attributes:true,attributeFilter:["open"]});
   async function api(body) {
     const r = await fetch("/api/buffer", {
       method: "POST",
@@ -838,22 +846,39 @@ document.getElementById('bufferClose').onclick=()=>d.close();mode.onchange=()=>{
     tiktok: el("bufferPickTikTok"),
     instagram: el("bufferPickInstagram"),
   };
-  function syncPicks() {
-    const t = picks.tiktok.getAttribute("aria-pressed") === "true",
-      i = picks.instagram.getAttribute("aria-pressed") === "true";
-    btn.disabled = active || (!t && !i);
-    el("bufferTikTok").disabled = !t;
-    el("bufferInstagram").disabled = !i;
-
-    el("bufferInstagramPhoto").disabled = !i;
+  const labels={tiktok:"TikTok · @novelaplayyy",instagram:"Instagram · @confissoespensantes"};
+  const primary="tiktok";
+  const tiktok=el("bufferTikTok"), insta=el("bufferInstagram");
+  function syncPicks(){
+    const t=picks.tiktok.getAttribute("aria-pressed")==="true";
+    const i=picks.instagram.getAttribute("aria-pressed")==="true";
+    btn.disabled=active||(!t&&!i);
+    tiktok.disabled=!t;insta.disabled=!i;
+    tiktok.closest("label").hidden=!t;
+    insta.closest("label").hidden=!i;
+    const m=window.getTudioMediaState();
+    el("bufferInstagramPhotoRow").hidden=!i||!m.photo||m.video;
+    el("bufferInstagramPhoto").disabled=!i;
   }
-  const fixed=el("bufferPickTikTok");
- fixed.textContent="TikTok · @novelaplayyy";fixed.disabled=true;
- el("bufferPickInstagram").style.display="none";
- el("bufferPickInstagram").setAttribute("aria-pressed","false");
- el("bufferInstagram").closest("label").style.display="none";
- el("bufferInstagramPhotoRow").hidden=true;
-  syncPicks();
+  function resetPicks(){
+    for(const [id,pick] of Object.entries(picks)) pick.setAttribute("aria-pressed",String(id===primary));
+    syncPicks();
+  }
+  for(const [id,pick] of Object.entries(picks)){
+    pick.replaceChildren(document.createTextNode(labels[id].split(" · ")[0]));
+    const handle=document.createElement("span");
+    handle.textContent=labels[id].split(" · ")[1];pick.append(handle);
+    pick.onclick=()=>{
+      if(active)return;
+      pick.setAttribute("aria-pressed",String(pick.getAttribute("aria-pressed")!=="true"));
+      syncPicks();
+    };
+  }
+  window.addEventListener("editor-release",()=>{
+    tiktok.value=tiktok.defaultValue;delete tiktok.dataset.title;
+    insta.value=insta.defaultValue;resetPicks();
+  });
+  resetPicks();
   btn.onclick = async () => {
     if (active || busy) return;
     const sendTikTok = picks.tiktok.getAttribute("aria-pressed") === "true",
@@ -878,9 +903,9 @@ document.getElementById('bufferClose').onclick=()=>d.close();mode.onchange=()=>{
     }
     const igVideo = photo && el("bufferInstagramPhoto").value === "video";
     const targets = [
-      sendTikTok ? "TikTok" : null,
+      sendTikTok ? labels.tiktok : null,
       sendInstagram
-        ? "Instagram" + (photo ? (igVideo ? " (MP4)" : " (foto)") : "")
+        ? labels.instagram + (photo ? (igVideo ? " (MP4)" : " (foto)") : "")
         : null,
     ].filter(Boolean);
     if (
@@ -906,7 +931,7 @@ document.getElementById('bufferClose').onclick=()=>d.close();mode.onchange=()=>{
           mode,
           dueAt,
         });
-        delete el("bufferTikTok").dataset.title;
+
         results.push(
           channel +
             ": aceito (" +
