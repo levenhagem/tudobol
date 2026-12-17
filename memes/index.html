@@ -796,7 +796,7 @@ document.getElementById('bufferOpen').onclick=()=>{
     if(t.dataset.title!==title){t.value=[title,t.defaultValue].filter(Boolean).join('\n\n');t.dataset.title=title}
     d.showModal()
    };
-document.getElementById('bufferClose').onclick=()=>d.close();mode.onchange=()=>{document.getElementById('bufferDateRow').hidden=mode.value!=='schedule';document.getElementById('bufferSend').textContent=mode.value==='schedule'?'Confirmar agendamento':'Publicar agora'}})();</script><dialog id="tudoLogin" style="background:#141b16;color:white;border:1px solid #405040;border-radius:18px;padding:24px;width:min(360px,85vw);font-family:Urbanist,sans-serif"><h2>Conectar o Buffer</h2><p>TikTok · @novelaplayyy<br>Instagram · @confissoespensantes</p><p>Conecte sua conta em uma nova aba. Ao terminar, volte ao editor para manter sua edição.</p><button id="connectBuffer" class="primary">Conectar conta</button><button id="tudoLoginClose">Cancelar</button></dialog><script>(()=>{
+document.getElementById('bufferClose').onclick=()=>d.close();mode.onchange=()=>{document.getElementById('bufferDateRow').hidden=mode.value!=='schedule';document.getElementById('bufferSend').textContent=mode.value==='schedule'?'Confirmar agendamento':'Publicar agora'}})();</script><dialog id="tudoLogin" style="background:#141b16;color:white;border:1px solid #405040;border-radius:18px;padding:24px;width:min(360px,85vw);font-family:Urbanist,sans-serif"><h2>Conectar o Buffer</h2><p>TikTok · @novelaplayyy<br>Instagram · @novelaplayyy</p><p>Conecte sua conta em uma nova aba. Ao terminar, volte ao editor para manter sua edição.</p><button id="connectBuffer" class="primary">Conectar conta</button><button id="tudoLoginClose">Cancelar</button></dialog><script>(()=>{
  const button=$("bufferOpen"),open=button.onclick,logout=document.createElement("button");
  button.textContent="Enviar ao Buffer";
  logout.hidden=true;logout.textContent="Sair do Buffer";button.after(logout);
@@ -862,7 +862,7 @@ document.getElementById('bufferClose').onclick=()=>d.close();mode.onchange=()=>{
     tiktok: el("bufferPickTikTok"),
     instagram: el("bufferPickInstagram"),
   };
-  const labels={tiktok:"TikTok · @novelaplayyy",instagram:"Instagram · @confissoespensantes"};
+  const labels={tiktok:"TikTok · @novelaplayyy",instagram:"Instagram · @novelaplayyy"};
   const primary="instagram";
   const tiktok=el("bufferTikTok"), insta=el("bufferInstagram");
   function syncPicks(){
