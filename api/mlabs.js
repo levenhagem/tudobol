@@ -312,7 +312,7 @@ module.exports = async (req, res) => {
       };
       // Calculate only after render and upload, immediately before create_post.
       if (b.mode === "auto") {
-        args.scheduledAt = new Date(Date.now() + 120000).toISOString();
+        args.scheduledAt = new Date(Date.now() + 60000).toISOString();
       } else if (b.mode === "scheduled") {
         if (!(Date.parse(b.dueAt) > Date.now()))
           throw Error("Escolha uma data futura.");

@@ -283,7 +283,7 @@
     if (
       !confirm(
         (automatic
-          ? "Confirmar publicação automática 2 minutos após o processamento"
+          ? "Confirmar publicação automática 1 minuto após o processamento"
           : scheduled
             ? "Agendar em " + ui("Date").value.replace("T", " ") + " (Brasília)"
             : "Salvar como rascunho") +
