@@ -112,10 +112,11 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
 const settingsKey = "cortalizando-novelas-v1";
 const profile = {
   enabled: true,
-  dark: true,
+  dark: false,
   caption: "",
   fit: "cover",
-  opacity: 42,
+  opacity: 100,
+  avatar: "",
 };
 try {
   profile.caption =
@@ -125,9 +126,11 @@ try {
 } catch {}
 const panel = document.createElement("div");
 panel.innerHTML = `<h2>Novelas</h2>
-    <label><input id="templateEnabled" type="checkbox" style="width:auto"> Mostrar título e assinatura</label>
+    <label><input id="templateEnabled" type="checkbox" style="width:auto"> Mostrar cabeçalho e rodapé</label>
     <label><input id="darkCanvas" type="checkbox" style="width:auto"> Modo escuro</label>
-    <label for="memeCaption">Título da cena</label>
+    <label for="novelaAvatar">Foto de perfil</label>
+    <input id="novelaAvatar" type="file" accept="image/*">
+    <label for="memeCaption">Legenda da cena</label>
     <textarea id="memeCaption" rows="4" placeholder="Escreva o título da cena"></textarea>
     <label for="templateFit">Enquadramento do vídeo</label>
     <select id="templateFit"><option value="cover">Preencher a faixa central</option><option value="contain">Mostrar o vídeo inteiro</option></select>
@@ -135,7 +138,7 @@ panel.innerHTML = `<h2>Novelas</h2>
     <input id="sceneZoom" type="range" min="100" max="300" value="100" step="1">
     <small>Arraste o vídeo na faixa central. Aumente o zoom para mover nos dois sentidos.</small>
     <button id="centerScene" type="button">Centralizar e restaurar zoom</button></div>
-    <label for="signatureAlpha">@novelaplayyy · <output id="alphaLabel"></output></label>
+    <label for="signatureAlpha">Opacidade do rodapé · <output id="alphaLabel"></output></label>
     <input type="range" id="signatureAlpha" min="10" max="100" step="1">`;
 document.querySelector(".editor-stack > .panel:nth-child(2)").prepend(panel);
 for (const [id, key] of Object.entries({
@@ -158,6 +161,33 @@ for (const [id, key] of Object.entries({
   });
 }
 $("alphaLabel").value = profile.opacity + "%";
+const avatar = new Image();
+avatar.onload = () => draw();
+if (profile.avatar) avatar.src = profile.avatar;
+let avatarSelection = 0;
+$("novelaAvatar").onchange = async () => {
+  const file = $("novelaAvatar").files[0];
+  if (!file) return;
+  const selection = ++avatarSelection;
+  try {
+    const image = await createImageBitmap(file);
+    try {
+      if (selection !== avatarSelection) return;
+      const thumb = document.createElement("canvas");
+      thumb.width = thumb.height = 320;
+      const side = Math.min(image.width, image.height);
+      thumb.getContext("2d").drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 320, 320);
+      profile.avatar = thumb.toDataURL("image/jpeg", 0.88);
+      avatar.src = profile.avatar;
+      localStorage.setItem(settingsKey, JSON.stringify(profile));
+      say("Avatar salvo neste navegador.");
+    } finally {
+      image.close();
+    }
+  } catch {
+    say("Não foi possível salvar a foto de perfil.");
+  }
+};
 const scene=window.scenePosition={px:.5,py:.5,video:true,zoom:1};
 function syncPan(){
  $("panControls").hidden=!profile.enabled||profile.fit!=="cover";
@@ -177,12 +207,12 @@ let cached;
 function titleLayout(w, h, vertical) {
   const key = [w, h, profile.caption].join("|");
   if (cached?.key === key) return cached;
-  const maxWidth = w * (vertical ? 0.82 : 0.9);
+  const maxWidth = w * 0.88;
   const paragraphs = profile.caption.replace(/\*\*/g, "").trim().split(/\r?\n/);
   let lines,
-    size = Math.round(Math.min(w * 0.096, h * 0.34));
+    size = Math.round(Math.min(w * 0.058, h * 0.48));
   for (; size >= 16; size -= 2) {
-    x.font = "700 " + size + "px Novela,Arial,sans-serif";
+    x.font = "400 " + size + "px Arial,sans-serif";
     lines = [];
     for (const paragraph of paragraphs) {
       let line = "";
@@ -212,37 +242,49 @@ draw = function () {
   const w = c.width,
     h = c.height,
     vertical = h > w;
-  const top = Math.round(h * (vertical ? 0.267 : 0.21)),
+  const top = Math.round(h * (vertical ? 0.275 : 0.28)),
     bottom = Math.round(h * (vertical ? 0.733 : 0.88));
   window.cortalizandoMediaTop = top;
   window.cortalizandoMediaBottom = bottom;
   x.save();
   x.fillStyle = profile.dark ? "#000" : "#fff";
   x.fillRect(0, 0, w, h);
-  x.textAlign = "center";
-  x.textBaseline = "middle";
+  const left = Math.round(w * 0.06);
+  const avatarSize = Math.round(Math.min(w * 0.18, top * 0.43));
+  const avatarTop = Math.round(top * 0.08);
+  x.save();
+  x.beginPath();
+  x.arc(left + avatarSize / 2, avatarTop + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+  x.clip();
+  if (avatar.complete && avatar.naturalWidth) {
+    x.drawImage(avatar, left, avatarTop, avatarSize, avatarSize);
+  } else {
+    x.fillStyle = "#c6ff00";
+    x.fillRect(left, avatarTop, avatarSize, avatarSize);
+    x.fillStyle = "#111";
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.font = "700 " + Math.round(avatarSize * 0.56) + "px Arial";
+    x.fillText("N", left + avatarSize / 2, avatarTop + avatarSize / 2);
+  }
+  x.restore();
   x.fillStyle = profile.dark ? "#fff" : "#111";
-  const { lines, size, maxWidth } = titleLayout(w, top, vertical);
-  const step = size * 1.26;
-  const middle = Math.min(
-    top * (vertical ? 0.61 : 0.5),
-    top - (step * lines.length) / 2,
-  );
-  x.font = "700 " + size + "px Novela,Arial,sans-serif";
-  lines.forEach((line, i) =>
-    x.fillText(
-      line,
-      w / 2,
-      middle + (i - (lines.length - 1) / 2) * step,
-      maxWidth,
-    ),
-  );
-  x.font =
-    "700 " +
-    Math.round(Math.min(w * 0.046, h * 0.042)) +
-    "px Novela,Arial,sans-serif";
+  x.textAlign = "left";
+  x.textBaseline = "middle";
+  x.font = "700 " + Math.round(avatarSize * 0.34) + "px Arial";
+  x.fillText("@novelaplayyy", left + avatarSize * 1.15, avatarTop + avatarSize / 2, w * 0.65);
+  const captionTop = avatarTop + avatarSize + top * 0.07;
+  if (profile.caption.trim()) {
+    const { lines, size, maxWidth } = titleLayout(w, top - captionTop, vertical);
+    x.font = "400 " + size + "px Arial,sans-serif";
+    lines.forEach((line, i) =>
+      x.fillText(line, left, captionTop + (i + 0.5) * size * 1.26, maxWidth),
+    );
+  }
+  x.textAlign = "center";
+  x.font = "700 " + Math.round(Math.min(w * 0.046, h * 0.042)) + "px Arial";
   x.globalAlpha = profile.opacity / 100;
-  x.fillText("@novelaplayyy", w / 2, bottom + (h - bottom) * 0.38);
+  x.fillText("Siga para mais vídeos!", w / 2, bottom + (h - bottom) / 2);
   x.restore();
   if (v.readyState >= 2) {
     const height = bottom - top;

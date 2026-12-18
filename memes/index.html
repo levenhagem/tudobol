@@ -271,7 +271,7 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
       x.stroke();
       }
       x.fillStyle = profile.dark?"#fff":"#111";
-      const captionLeft = tudoverso ? 26 : 153;
+      const captionLeft = tudoverso ? w / 2 : 153;
       const captionY = tudoverso ? 200 : 115;
       let size = tudoverso ? 52 : 40,
         lines;
@@ -285,7 +285,7 @@ let lastTimelineUI=0;function frame(now){let d=duration(),t=v.currentTime;if(!bu
         wrapPost();
       }
       lines.forEach((line, i) =>
-        boldPaint(x, line, captionLeft, captionY + offset + i * (size + 9), size),
+        boldPaint(x, line, captionLeft, captionY + offset + i * (size + 9), size, tudoverso),
       );
       let top =
           offset +
