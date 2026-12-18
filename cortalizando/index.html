@@ -115,7 +115,6 @@ const profile = {
   dark: false,
   caption: "",
   fit: "cover",
-  opacity: 100,
   avatar: "",
 };
 try {
@@ -137,30 +136,25 @@ panel.innerHTML = `<h2>Novelas</h2>
     <div id="panControls"><label for="sceneZoom">Zoom do vídeo · <output id="zoomLabel">100%</output></label>
     <input id="sceneZoom" type="range" min="100" max="300" value="100" step="1">
     <small>Arraste o vídeo na faixa central. Aumente o zoom para mover nos dois sentidos.</small>
-    <button id="centerScene" type="button">Centralizar e restaurar zoom</button></div>
-    <label for="signatureAlpha">Opacidade do rodapé · <output id="alphaLabel"></output></label>
-    <input type="range" id="signatureAlpha" min="10" max="100" step="1">`;
+    <button id="centerScene" type="button">Centralizar e restaurar zoom</button></div>`;
 document.querySelector(".editor-stack > .panel:nth-child(2)").prepend(panel);
 for (const [id, key] of Object.entries({
   templateEnabled: "enabled",
   darkCanvas: "dark",
   memeCaption: "caption",
   templateFit: "fit",
-  signatureAlpha: "opacity",
 })) {
   const field = $(id),
     prop = field.type === "checkbox" ? "checked" : "value";
   field[prop] = profile[key];
   field.addEventListener(prop === "checked" ? "change" : "input", () => {
     profile[key] = field[prop];
-    $("alphaLabel").value = profile.opacity + "%";
     try {
       localStorage.setItem(settingsKey, JSON.stringify(profile));
     } catch {}
     draw();
   });
 }
-$("alphaLabel").value = profile.opacity + "%";
 const avatar = new Image();
 avatar.onload = () => draw();
 if (profile.avatar) avatar.src = profile.avatar;
@@ -272,7 +266,12 @@ draw = function () {
   x.textAlign = "left";
   x.textBaseline = "middle";
   x.font = "700 " + Math.round(avatarSize * 0.34) + "px Arial";
-  x.fillText("@novelaplayyy", left + avatarSize * 1.15, avatarTop + avatarSize / 2, w * 0.65);
+  const identityLeft = left + avatarSize * 1.15;
+  x.fillText("NovelaPlay", identityLeft, avatarTop + avatarSize * 0.33, w * 0.65);
+  x.font = "400 " + Math.round(avatarSize * 0.27) + "px Arial";
+  x.fillStyle = profile.dark ? "#ccc" : "#555";
+  x.fillText("@novelaplayyy", identityLeft, avatarTop + avatarSize * 0.69, w * 0.65);
+  x.fillStyle = profile.dark ? "#fff" : "#111";
   const captionTop = avatarTop + avatarSize + top * 0.07;
   if (profile.caption.trim()) {
     const { lines, size, maxWidth } = titleLayout(w, top - captionTop, vertical);
@@ -283,7 +282,7 @@ draw = function () {
   }
   x.textAlign = "center";
   x.font = "700 " + Math.round(Math.min(w * 0.046, h * 0.042)) + "px Arial";
-  x.globalAlpha = profile.opacity / 100;
+  x.globalAlpha = 1;
   x.fillText("Siga para mais vídeos!", w / 2, bottom + (h - bottom) / 2);
   x.restore();
   if (v.readyState >= 2) {
