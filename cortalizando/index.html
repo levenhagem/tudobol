@@ -243,9 +243,16 @@ draw = function () {
   x.save();
   x.fillStyle = profile.dark ? "#000" : "#fff";
   x.fillRect(0, 0, w, h);
-  const left = Math.round(w * 0.06);
   const avatarSize = Math.round(Math.min(w * 0.18, top * 0.43));
   const avatarTop = Math.round(top * 0.08);
+  const nameFont = "700 " + Math.round(avatarSize * 0.34) + "px Arial";
+  const handleFont = "400 " + Math.round(avatarSize * 0.27) + "px Arial";
+  x.font = nameFont;
+  const nameWidth = x.measureText("NovelaPlay").width;
+  x.font = handleFont;
+  const handleWidth = x.measureText("@novelaplayyy").width;
+  const identityWidth = Math.min(w * 0.65, Math.max(nameWidth, handleWidth));
+  const left = (w - avatarSize * 1.15 - identityWidth) / 2;
   x.save();
   x.beginPath();
   x.arc(left + avatarSize / 2, avatarTop + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
@@ -265,19 +272,20 @@ draw = function () {
   x.fillStyle = profile.dark ? "#fff" : "#111";
   x.textAlign = "left";
   x.textBaseline = "middle";
-  x.font = "700 " + Math.round(avatarSize * 0.34) + "px Arial";
+  x.font = nameFont;
   const identityLeft = left + avatarSize * 1.15;
   x.fillText("NovelaPlay", identityLeft, avatarTop + avatarSize * 0.33, w * 0.65);
-  x.font = "400 " + Math.round(avatarSize * 0.27) + "px Arial";
+  x.font = handleFont;
   x.fillStyle = profile.dark ? "#ccc" : "#555";
   x.fillText("@novelaplayyy", identityLeft, avatarTop + avatarSize * 0.69, w * 0.65);
   x.fillStyle = profile.dark ? "#fff" : "#111";
   const captionTop = avatarTop + avatarSize + top * 0.07;
   if (profile.caption.trim()) {
     const { lines, size, maxWidth } = titleLayout(w, top - captionTop, vertical);
+    x.textAlign = "center";
     x.font = "400 " + size + "px Arial,sans-serif";
     lines.forEach((line, i) =>
-      x.fillText(line, left, captionTop + (i + 0.5) * size * 1.26, maxWidth),
+      x.fillText(line, w / 2, captionTop + (i + 0.5) * size * 1.26, maxWidth),
     );
   }
   x.textAlign = "center";
