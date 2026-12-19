@@ -236,8 +236,13 @@ draw = function () {
   const w = c.width,
     h = c.height,
     vertical = h > w;
-  const top = Math.round(h * (vertical ? 0.275 : 0.28)),
-    bottom = Math.round(h * (vertical ? 0.733 : 0.88));
+  const top = Math.round(h * (vertical ? 0.275 : 0.28));
+  const defaultBottom = Math.round(h * (vertical ? 0.733 : 0.88));
+  // Extend the media area to fit more of a tall source, leaving room for the footer.
+  const naturalBottom = top + Math.round(w * cropHeight() / cropWidth());
+  const bottom = vertical && v.videoWidth && v.videoHeight
+    ? Math.max(defaultBottom, Math.min(Math.round(h * 0.93), naturalBottom))
+    : defaultBottom;
   window.cortalizandoMediaTop = top;
   window.cortalizandoMediaBottom = bottom;
   x.save();
