@@ -206,7 +206,7 @@ function titleLayout(w, h, vertical) {
   let lines,
     size = Math.round(Math.min(w * 0.058, h * 0.48));
   for (; size >= 16; size -= 2) {
-    x.font = "400 " + size + "px Arial,sans-serif";
+    x.font = "600 " + size + "px Urbanist,Arial,sans-serif";
     lines = [];
     for (const paragraph of paragraphs) {
       let line = "";
@@ -236,7 +236,15 @@ draw = function () {
   const w = c.width,
     h = c.height,
     vertical = h > w;
-  const top = Math.round(h * (vertical ? 0.275 : 0.28));
+  const headerLimit = Math.round(h * (vertical ? 0.275 : 0.28));
+  const avatarSize = Math.round(Math.min(w * 0.18, headerLimit * 0.43));
+  const avatarTop = Math.round(headerLimit * 0.08);
+  const captionTop = avatarTop + avatarSize + Math.round(w * 0.027);
+  const caption = profile.caption.trim()
+    ? titleLayout(w, headerLimit - captionTop, vertical)
+    : null;
+  const captionHeight = caption ? caption.lines.length * caption.size * 1.26 : 0;
+  const top = Math.min(headerLimit, Math.ceil(captionTop + captionHeight + w * 0.021));
   const defaultBottom = Math.round(h * (vertical ? 0.733 : 0.88));
   // Extend the media area to fit more of a tall source, leaving room for the footer.
   const naturalBottom = top + Math.round(w * cropHeight() / cropWidth());
@@ -248,8 +256,6 @@ draw = function () {
   x.save();
   x.fillStyle = profile.dark ? "#000" : "#fff";
   x.fillRect(0, 0, w, h);
-  const avatarSize = Math.round(Math.min(w * 0.18, top * 0.43));
-  const avatarTop = Math.round(top * 0.08);
   const nameFont = "700 " + Math.round(avatarSize * 0.34) + "px Arial";
   const handleFont = "400 " + Math.round(avatarSize * 0.27) + "px Arial";
   x.font = nameFont;
@@ -284,11 +290,10 @@ draw = function () {
   x.fillStyle = profile.dark ? "#ccc" : "#555";
   x.fillText("@novelaplayyy", identityLeft, avatarTop + avatarSize * 0.69, w * 0.65);
   x.fillStyle = profile.dark ? "#fff" : "#111";
-  const captionTop = avatarTop + avatarSize + top * 0.07;
-  if (profile.caption.trim()) {
-    const { lines, size, maxWidth } = titleLayout(w, top - captionTop, vertical);
+  if (caption) {
+    const { lines, size, maxWidth } = caption;
     x.textAlign = "center";
-    x.font = "400 " + size + "px Arial,sans-serif";
+    x.font = "600 " + size + "px Urbanist,Arial,sans-serif";
     lines.forEach((line, i) =>
       x.fillText(line, w / 2, captionTop + (i + 0.5) * size * 1.26, maxWidth),
     );
@@ -316,7 +321,7 @@ draw = function () {
   }
 };
 document.fonts
-  .load("700 104px Novela")
+  .load("600 62px Urbanist")
   .then(() => {
     cached = null;
     draw();
